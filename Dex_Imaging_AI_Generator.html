@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dex Imaging — AI Prospecting Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0A2342;
+    --blue: #185FA5;
+    --teal: #028090;
+    --blue-light: #E6F1FB;
+    --white: #FFFFFF;
+    --gray1: #F7F9FC;
+    --gray2: #E2E8F0;
+    --gray3: #64748B;
+    --text: #1E293B;
+    --green: #16A34A;
+    --green-light: #DCFCE7;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F0F4F8;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    background: var(--navy);
+    padding: 1.25rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--teal);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+  .header-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .header-sub {
+    color: #7A9AB8;
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .header-badge {
+    background: rgba(2,128,144,0.25);
+    color: #5ECBD8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    border: 1px solid rgba(2,128,144,0.4);
+  }
+
+  /* ─── Main layout ─── */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 2rem 3rem;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+  }
+
+  /* ─── Panel ─── */
+  .panel {
+    background: var(--white);
+    border-radius: 14px;
+    border: 1px solid var(--gray2);
+    overflow: hidden;
+  }
+  .panel-header {
+    background: var(--navy);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-header-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .panel-header-title {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .panel-body { padding: 1.25rem; }
+
+  /* ─── Form controls ─── */
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--gray2);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--gray1);
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748B' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  select:focus, input[type="text"]:focus {
+    border-color: var(--blue);
+    background-color: #fff;
+  }
+
+  .generate-btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 13px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.02em;
+    border-bottom: 3px solid var(--teal);
+  }
+  .generate-btn:hover { background: #0D2E52; }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { background: #7A9AB8; border-bottom-color: #5A7A98; cursor: default; }
+
+  /* ─── Prompt preview ─── */
+  .prompt-preview {
+    margin-top: 1.25rem;
+    background: #F0F4F8;
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 0.85rem 1rem;
+  }
+  .prompt-preview-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .prompt-preview-text {
+    font-size: 12px;
+    color: var(--gray3);
+    line-height: 1.6;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ─── Output panel ─── */
+  .output-panel { display: flex; flex-direction: column; }
+  .output-top {
+    background: var(--navy);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .output-top-left { display: flex; align-items: center; gap: 8px; }
+  .output-top-title { color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+  .output-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(2,128,144,0.25);
+    color: #5ECBD8;
+    border: 1px solid rgba(2,128,144,0.4);
+    display: none;
+  }
+  .copy-btn {
+    background: rgba(255,255,255,0.1);
+    color: #B8C8D8;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: none;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  .output-body {
+    flex: 1;
+    padding: 1.5rem;
+    background: var(--white);
+    border-radius: 0 0 14px 14px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .output-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #CBD5E1;
+    gap: 12px;
+  }
+  .output-empty-icon {
+    width: 56px; height: 56px;
+    background: #F1F5F9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .output-empty-icon svg { width: 24px; height: 24px; stroke: #CBD5E1; }
+  .output-empty-text { font-size: 14px; color: #94A3B8; text-align: center; }
+
+  .output-content { display: none; flex-direction: column; gap: 1rem; }
+  .output-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+  .output-text-box {
+    background: #F7F9FC;
+    border: 1.5px solid var(--gray2);
+    border-radius: 10px;
+    padding: 1.25rem;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    min-height: 200px;
+    font-family: 'Georgia', serif;
+  }
+
+  /* streaming cursor */
+  .cursor::after {
+    content: '|';
+    animation: blink 0.65s step-end infinite;
+    color: var(--teal);
+    font-weight: 300;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ─── Stats bar ─── */
+  .stats-bar {
+    background: var(--white);
+    border-radius: 14px;
+    border: 1px solid var(--gray2);
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    grid-column: 1 / -1;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--navy); }
+  .stat-lbl { font-size: 11px; color: var(--gray3); margin-top: 3px; line-height: 1.4; }
+  .stat-divider {
+    border: none;
+    border-right: 1px solid var(--gray2);
+    margin: 0 0.5rem;
+  }
+
+  /* ─── Prompt library quick-ref ─── */
+  .prompt-library {
+    background: var(--white);
+    border-radius: 14px;
+    border: 1px solid var(--gray2);
+    overflow: hidden;
+    grid-column: 1 / -1;
+  }
+  .lib-header {
+    background: var(--navy);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lib-header-title { color: #fff; font-size: 14px; font-weight: 600; }
+  .lib-header-sub { color: #7A9AB8; font-size: 12px; margin-left: auto; }
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .lib-item {
+    padding: 1rem 1.25rem;
+    border-right: 1px solid var(--gray2);
+    border-bottom: 1px solid var(--gray2);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .lib-item:hover { background: var(--gray1); }
+  .lib-item:nth-child(3n) { border-right: none; }
+  .lib-item:nth-last-child(-n+3) { border-bottom: none; }
+  .lib-item-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .lib-item-text {
+    font-size: 12px;
+    color: var(--gray3);
+    line-height: 1.5;
+    font-family: 'Courier New', monospace;
+  }
+  .lib-item-action {
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 600;
+    margin-top: 8px;
+    display: inline-block;
+  }
+
+  /* ─── Footer ─── */
+  .footer {
+    background: var(--navy);
+    color: #3A5070;
+    font-size: 12px;
+    text-align: center;
+    padding: 1rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── Loading spinner ─── */
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .copied-msg {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <span class="logo">DEX IMAGING</span>
+    <div>
+      <div class="header-title">AI Prospecting Generator</div>
+      <div class="header-sub">Live AI-powered outreach for Dex Imaging reps</div>
+    </div>
+  </div>
+  <div class="header-badge">LIVE DEMO</div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">57%</div>
+      <div class="stat-lbl">higher open rates on AI-personalized emails</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3.5x</div>
+      <div class="stat-lbl">more replies with specific pain point hooks</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2 hrs</div>
+      <div class="stat-lbl">saved per rep per day using AI for outreach</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">26%</div>
+      <div class="stat-lbl">more meetings booked with AI-assisted sequences</div>
+    </div>
+  </div>
+
+  <!-- Left: Controls -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-header-dot"></div>
+        <div class="panel-header-title">Configure your output</div>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label>Prospect role</label>
+          <select id="sel-role" onchange="updatePromptPreview()">
+            <option>Office Manager</option>
+            <option>CFO</option>
+            <option>IT Director</option>
+            <option>Practice Administrator</option>
+            <option>Operations Director</option>
+            <option>Facilities Manager</option>
+            <option>VP of Finance</option>
+            <option>Controller</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Industry / vertical</label>
+          <select id="sel-industry" onchange="updatePromptPreview()">
+            <option>Healthcare</option>
+            <option>Legal</option>
+            <option>Education (K-12 / Higher Ed)</option>
+            <option>Finance / Insurance</option>
+            <option>Construction / Engineering</option>
+            <option>Government / Municipality</option>
+            <option>Manufacturing</option>
+            <option>Commercial Real Estate</option>
+            <option>Non-profit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Output type</label>
+          <select id="sel-type" onchange="updatePromptPreview()">
+            <option>Cold email (full)</option>
+            <option>Follow-up email (no reply)</option>
+            <option>Cold call opener</option>
+            <option>LinkedIn connection message</option>
+            <option>Objection response — happy with vendor</option>
+            <option>Objection response — no budget right now</option>
+            <option>Objection response — locked into a lease</option>
+            <option>Subject lines (6 variants)</option>
+            <option>Full 5-touch sequence outline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Pain point focus</label>
+          <select id="sel-pain" onchange="updatePromptPreview()">
+            <option>High print / copy costs</option>
+            <option>Device downtime and reliability</option>
+            <option>No visibility into usage or spend</option>
+            <option>Outdated / aging equipment fleet</option>
+            <option>Security and compliance gaps</option>
+            <option>Multi-location device management chaos</option>
+            <option>Overspending on toner and supplies</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Company name (optional)</label>
+          <input type="text" id="inp-company" placeholder="e.g. Acme Legal Group" oninput="updatePromptPreview()">
+        </div>
+
+        <button class="generate-btn" id="gen-btn" onclick="generate()">
+          Generate output ↗
+        </button>
+
+        <div class="prompt-preview" id="prompt-preview">
+          <div class="prompt-preview-label">Prompt being sent to AI</div>
+          <div class="prompt-preview-text" id="prompt-text">Loading preview...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Output -->
+  <div class="output-panel panel">
+    <div class="output-top">
+      <div class="output-top-left">
+        <div class="panel-header-dot"></div>
+        <div class="output-top-title">AI output</div>
+        <span class="output-badge" id="output-badge">Ready</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="copied-msg" id="copied-msg">Copied!</span>
+        <button class="copy-btn" id="copy-btn" onclick="copyOutput()">Copy text</button>
+      </div>
+    </div>
+    <div class="output-body">
+      <div class="output-empty" id="output-empty">
+        <div class="output-empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div class="output-empty-text">Configure your options and hit Generate<br>to see a live AI-generated Dex Imaging example</div>
+      </div>
+      <div class="output-content" id="output-content">
+        <div class="output-meta" id="output-meta"></div>
+        <div class="output-text-box" id="output-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt Library Quick Reference -->
+  <div class="prompt-library">
+    <div class="lib-header">
+      <div class="lib-header-title">Prompt library — quick reference</div>
+      <div class="lib-header-sub">Click any prompt to load it into the generator</div>
+    </div>
+    <div class="lib-grid">
+      <div class="lib-item" onclick="loadPrompt('research')">
+        <div class="lib-item-label">Pre-call research</div>
+        <div class="lib-item-text">"Summarize [Company] in 3 bullets: what they do, their size, and one print-related pain..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('cold-email')">
+        <div class="lib-item-label">Cold email draft</div>
+        <div class="lib-item-text">"Write a 4-sentence cold email from a Dex Imaging rep to a [Title] at a [Industry] company..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('subject')">
+        <div class="lib-item-label">Subject lines</div>
+        <div class="lib-item-text">"Give me 8 cold email subject lines for [Title] at [Industry] about print costs. Under 8 words..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('followup')">
+        <div class="lib-item-label">Follow-up (no reply)</div>
+        <div class="lib-item-text">"Write a 2-sentence follow-up. New angle. Don't apologize for following up. No 'circling back'..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('objection')">
+        <div class="lib-item-label">Objection handler</div>
+        <div class="lib-item-text">"Give me 3 responses to 'We're happy with our current vendor' — confident, not pushy..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('linkedin')">
+        <div class="lib-item-label">LinkedIn message</div>
+        <div class="lib-item-text">"Write a LinkedIn request under 280 chars. Reference [topic]. Sound human, not salesy..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('vertical')">
+        <div class="lib-item-label">Vertical pain points</div>
+        <div class="lib-item-text">"Top 5 print/doc management challenges for [Industry] orgs. One sentence why each matters to [Title]..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('sequence')">
+        <div class="lib-item-label">Full sequence outline</div>
+        <div class="lib-item-text">"Create a 5-touch sequence for Dex rep targeting [Title] at [Industry]. Include: type, timing, angle..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+      <div class="lib-item" onclick="loadPrompt('reframe')">
+        <div class="lib-item-label">Value prop reframe</div>
+        <div class="lib-item-text">"Rewrite this Dex value prop for a [CFO/IT Dir/Office Mgr] — focus on cost, uptime, or compliance..."</div>
+        <span class="lib-item-action">Load in generator →</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  DEX IMAGING &nbsp;·&nbsp; AI PROSPECTING GENERATOR &nbsp;·&nbsp; FOR INTERNAL SALES TEAM USE
+</div>
+
+<script>
+const prompts = {
+  'Cold email (full)': (role, industry, pain, company) =>
+    `Write a high-converting cold email from a Dex Imaging sales rep (Dex Imaging is the #1 copier reseller in the United States) to a ${role} at a ${industry} company${company ? ` called ${company}` : ''}. The primary pain point to address is: ${pain}. Requirements: under 120 words total, a compelling subject line at the top (format: "Subject: ..."), a specific non-generic opening hook, a clear pain statement they'll relate to, a one-sentence value prop positioning Dex Imaging as the solution, and a low-friction CTA (not "let me know if you have any questions"). Output only the email.`,
+
+  'Follow-up email (no reply)': (role, industry, pain, company) =>
+    `Write a follow-up email from a Dex Imaging rep to a ${role} at a ${industry} company${company ? ` called ${company}` : ''} who didn't reply to the first outreach about ${pain}. Requirements: 2–3 sentences max, a subject line (format "Subject: ..."), a brand new angle (a surprising stat, a sharp question, or a quick insight — not a restate of the first email), zero apology for following up, no "just circling back" or "just checking in". Tone: confident and direct. Output only the email.`,
+
+  'Cold call opener': (role, industry, pain, company) =>
+    `Write a cold call opening script for a Dex Imaging rep calling a ${role} at a ${industry} company${company ? ` called ${company}` : ''} about ${pain}. Requirements: sounds completely natural and human — not scripted, no stiff corporate language, no "How are you today?", under 5 sentences, ends with an open-ended question that invites them to talk. The rep should establish immediate relevance to their role and industry. Output only the script.`,
+
+  'LinkedIn connection message': (role, industry, pain, company) =>
+    `Write a LinkedIn connection request message from a Dex Imaging rep to a ${role} at a ${industry} company${company ? ` called ${company}` : ''}. Requirements: strictly under 280 characters, connects the theme of ${pain} to something relevant to their role, sounds like a real person — warm and curious, not a pitch, no buzzwords, no "I came across your profile". Output only the message.`,
+
+  'Objection response — happy with vendor': (role, industry, pain, company) =>
+    `Write 3 short, confident responses (each under 2 sentences) for a Dex Imaging rep who hears "We're happy with our current vendor" from a ${role} at a ${industry} company. Each response should: open a door without being pushy, subtly position Dex Imaging as the #1 copier reseller in the US, relate to ${pain} where relevant. Tone: confident, not defensive or desperate. Number each response 1, 2, 3. Output only the responses.`,
+
+  'Objection response — no budget right now': (role, industry, pain, company) =>
+    `Write 3 short responses (each under 2 sentences) for a Dex Imaging rep who hears "We don't have budget for this right now" from a ${role} at a ${industry} company. Each response should reframe the conversation around ROI and cost savings — Dex typically saves companies 20–35% on print costs. Tone: empathetic but persistent. Number each 1, 2, 3. Output only the responses.`,
+
+  'Objection response — locked into a lease': (role, industry, pain, company) =>
+    `Write 3 short responses (each under 2 sentences) for a Dex Imaging rep who hears "We're locked into a contract/lease with our current vendor" from a ${role} at a ${industry} company. Each should acknowledge the constraint, keep the door open, and plant a seed for when the lease ends. Tone: understanding and forward-looking. Number each 1, 2, 3. Output only the responses.`,
+
+  'Subject lines (6 variants)': (role, industry, pain, company) =>
+    `Write 6 distinct cold email subject lines for a Dex Imaging rep targeting a ${role} at a ${industry} company${company ? ` called ${company}` : ''} about ${pain}. Requirements: no emojis, each under 8 words, mix of 3 curiosity-based and 3 direct/benefit-led, none starting with "Re:" or "FW:", none with clickbait. Number each 1–6. Output only the subject lines.`,
+
+  'Full 5-touch sequence outline': (role, industry, pain, company) =>
+    `Create a complete 5-touch outreach sequence for a Dex Imaging rep targeting a ${role} at a ${industry} company${company ? ` called ${company}` : ''} focused on ${pain}. For each touch include: touch number, channel (email/call/LinkedIn), timing from start, a subject line (if email), and a 2-sentence angle/approach. The sequence should escalate naturally and feel human throughout. Output in a clean, structured format.`,
+};
+
+const promptTemplates = {
+  'research': { type: 'Cold email (full)', pain: 'High print / copy costs', note: '"Summarize [Company] in 3 bullets: what they do, their size, and one reason they likely have significant print needs. Under 75 words."' },
+  'cold-email': { type: 'Cold email (full)', pain: 'High print / copy costs' },
+  'subject': { type: 'Subject lines (6 variants)', pain: 'High print / copy costs' },
+  'followup': { type: 'Follow-up email (no reply)', pain: 'No visibility into usage or spend' },
+  'objection': { type: 'Objection response — happy with vendor', pain: 'High print / copy costs' },
+  'linkedin': { type: 'LinkedIn connection message', pain: 'High print / copy costs' },
+  'vertical': { type: 'Full 5-touch sequence outline', pain: 'Outdated / aging equipment fleet' },
+  'sequence': { type: 'Full 5-touch sequence outline', pain: 'High print / copy costs' },
+  'reframe': { type: 'Cold email (full)', pain: 'Device downtime and reliability' },
+};
+
+function getVals() {
+  return {
+    role: document.getElementById('sel-role').value,
+    industry: document.getElementById('sel-industry').value,
+    type: document.getElementById('sel-type').value,
+    pain: document.getElementById('sel-pain').value,
+    company: document.getElementById('inp-company').value.trim(),
+  };
+}
+
+function updatePromptPreview() {
+  const { role, industry, type, pain, company } = getVals();
+  const fn = prompts[type];
+  if (fn) {
+    const full = fn(role, industry, pain, company);
+    const preview = full.length > 260 ? full.slice(0, 260) + '…' : full;
+    document.getElementById('prompt-text').textContent = preview;
+  }
+}
+
+function loadPrompt(key) {
+  const t = promptTemplates[key];
+  if (!t) return;
+  if (t.type) {
+    const sel = document.getElementById('sel-type');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === t.type) { sel.selectedIndex = i; break; }
+    }
+  }
+  if (t.pain) {
+    const sel = document.getElementById('sel-pain');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === t.pain) { sel.selectedIndex = i; break; }
+    }
+  }
+  updatePromptPreview();
+  document.getElementById('gen-btn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function setMeta(role, industry, type) {
+  const meta = document.getElementById('output-meta');
+  meta.innerHTML = [role, industry, type].map(v =>
+    `<span class="meta-pill">${v}</span>`
+  ).join('');
+}
+
+async function generate() {
+  const { role, industry, type, pain, company } = getVals();
+  const fn = prompts[type];
+  if (!fn) return;
+  const promptText = fn(role, industry, pain, company);
+
+  const btn = document.getElementById('gen-btn');
+  const empty = document.getElementById('output-empty');
+  const content = document.getElementById('output-content');
+  const textEl = document.getElementById('output-text');
+  const badge = document.getElementById('output-badge');
+  const copyBtn = document.getElementById('copy-btn');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating…';
+  empty.style.display = 'none';
+  content.style.display = 'flex';
+  badge.style.display = 'none';
+  copyBtn.style.display = 'none';
+  textEl.textContent = '';
+  textEl.classList.add('cursor');
+  setMeta(role, industry, type);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: promptText }]
+      })
+    });
+    const data = await res.json();
+    const out = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    textEl.classList.remove('cursor');
+    textEl.textContent = '';
+    let i = 0;
+    function type() {
+      if (i < out.length) { textEl.textContent += out[i++]; setTimeout(type, 7); }
+      else {
+        badge.style.display = 'inline-block';
+        copyBtn.style.display = 'inline-block';
+      }
+    }
+    type();
+  } catch (e) {
+    textEl.classList.remove('cursor');
+    textEl.textContent = 'Could not connect to AI — check your internet connection and try again.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Generate output ↗';
+}
+
+function copyOutput() {
+  const text = document.getElementById('output-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const msg = document.getElementById('copied-msg');
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 2000);
+  });
+}
+
+// Init
+updatePromptPreview();
+</script>
+</body>
+</html>
